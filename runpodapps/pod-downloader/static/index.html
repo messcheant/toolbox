@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pod Downloader — ComfyUI</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Pod Downloader <span class="sub">— ComfyUI / RunPod</span></h1>
+  <nav>
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="download">Single</button>
+    <button class="tab" data-tab="batch">Batch</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+</header>
+<main>
+
+<section id="tab-dashboard" class="pane active">
+  <div class="card"><h2>Kebutuhan Dasar</h2>
+    <div class="row">
+      <button onclick="checkPrereq()">Periksa Lagi</button>
+      <span id="prereqMsg" class="msg"></span>
+    </div>
+    <div id="prereqList">Memuat…</div>
+  </div>
+  <div class="card"><h2>Status Pod</h2><div id="podStatus">Memuat…</div></div>
+  <div class="card"><h2>Container ComfyUI</h2><div id="comfyStatus">Memuat…</div>
+    <div class="row">
+      <button onclick="comfyAction('start')">Start</button>
+      <button onclick="comfyAction('stop')">Stop</button>
+      <button onclick="comfyAction('restart')">Restart</button>
+    </div>
+    <p id="comfyMsg" class="msg"></p>
+  </div>
+  <div class="card"><h2>Logs ComfyUI</h2>
+    <div class="row">
+      <button onclick="loadComfyLogs()">Refresh Log</button>
+      <button onclick="clearComfyLogs()">Bersihkan Log</button>
+      <span id="logMsg" class="msg"></span>
+    </div>
+    <pre id="comfyLogs" class="logs">Memuat log…</pre>
+  </div>
+</section>
+
+<section id="tab-download" class="pane">
+  <div class="card compact">
+    <h2>Single</h2>
+    <label>Link</label>
+    <input id="dlUrl" type="text" placeholder="https://...">
+    <div class="row2">
+      <div><label>Nama</label><input id="dlName" type="text" placeholder="rimixkv2"></div>
+      <div><label>Nama file</label><input id="dlFilename" type="text" placeholder="rimixkv2.safetensors"></div>
+    </div>
+    <div class="row2">
+      <div><label>Jenis</label>
+        <select id="dlType">
+          <option value="">Otomatis</option>
+          <option value="checkpoint">Checkpoint</option><option value="lora">LoRA</option>
+          <option value="vae">VAE</option><option value="clip">CLIP / Text Encoder</option>
+          <option value="controlnet">ControlNet</option><option value="embedding">Embedding</option>
+          <option value="custom_node">Custom Node</option><option value="other">Lainnya</option>
+        </select></div>
+      <div><label>File sudah ada</label>
+        <select id="dlMode">
+          <option value="resume">Resume</option>
+          <option value="skip">Skip</option>
+          <option value="overwrite">Overwrite</option>
+        </select></div>
+    </div>
+    <label>Path tujuan</label>
+    <input id="dlDest" type="text" placeholder="kosong = otomatis">
+    <label class="check"><input id="dlToken" type="checkbox" checked> Pakai token</label>
+    <div class="row"><button onclick="startSingle()">Mulai Download</button></div>
+    <p id="dlMsg" class="msg"></p>
+  </div>
+  <div class="card compact"><h2>Semua Download</h2><div id="allDownloads"></div></div>
+  <div class="card compact"><h2>Logs</h2><pre id="singleLogs" class="logs">Memuat…</pre></div>
+</section>
+
+<section id="tab-batch" class="pane">
+  <div class="card compact">
+    <h2>Batch</h2>
+    <textarea id="batchText" rows="6" placeholder="nama&#10;link&#10;path tujuan&#10;&#10;nama&#10;link&#10;path tujuan"></textarea>
+    <div class="row">
+      <button onclick="parseBatch()">Parse</button>
+      <input type="file" id="batchFile" accept=".txt,.md" onchange="loadBatchFile(event)">
+      <select id="batchMode">
+        <option value="resume">Resume</option><option value="skip">Skip</option><option value="overwrite">Overwrite</option>
+      </select>
+      <button onclick="startBatch()" id="batchStartBtn" disabled>Download yang Dipilih</button>
+    </div>
+    <p id="batchMsg" class="msg"></p>
+    <div id="batchPreview"></div>
+  </div>
+  <div class="card compact"><h2>Logs</h2><pre id="batchLogs" class="logs">Memuat…</pre></div>
+</section>
+
+<section id="tab-settings" class="pane">
+  <div class="card compact">
+    <h2>Settings</h2>
+    <h3>Token</h3>
+    <label>HuggingFace Token</label>
+    <div class="row"><input id="setHf" type="password" placeholder="hf_..."><button onclick="testToken('huggingface')">Test</button></div>
+    <label>Civitai API Key</label>
+    <div class="row"><input id="setCivitai" type="password" placeholder="..."><button onclick="testToken('civitai')">Test</button></div>
+    <label>GitHub Token</label>
+    <div class="row"><input id="setGh" type="password" placeholder="ghp_..."><button onclick="testToken('github')">Test</button></div>
+    <p id="tokenMsg" class="msg"></p>
+    <h3>Path</h3>
+    <div class="row2">
+      <div><label>ComfyUI Base Path</label><input id="setBase" type="text"></div>
+      <div><label>Port ComfyUI</label><input id="setPort" type="number"></div>
+    </div>
+    <h3>Folder per Jenis</h3>
+    <div id="mapping"></div>
+    <div class="row"><button onclick="saveSettings()">Simpan Settings</button></div>
+    <p id="setMsg" class="msg"></p>
+  </div>
+</section>
+
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
